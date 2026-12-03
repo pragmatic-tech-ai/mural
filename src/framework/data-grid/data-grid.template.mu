@@ -76,4 +76,21 @@ resources DataGrids
     {
         Template = @DefaultDataGridCell;
     }
+
+    // DataGridColumnGripper — the thin resize handle between header columns.
+    // Like GridSplitter it extends Thumb, which paints its own inline Border
+    // (resolving @ControlTrack in TS) and ignores this near-inert PART; the
+    // gripper's width is intrinsic (MeasureOverride) and its ew-resize cursor
+    // is set in TS. This Template/Style exists so the control is self-contained
+    // per the "every control has a default Style" rule.
+    Template x:key="DefaultDataGridColumnGripper" [TargetType = DataGridColumnGripper]
+    {
+        Border x:name="PART_GripperBar"
+            [ Fill = @ControlTrack,
+              CornerRadius = @RadiusNone ]
+    }
+    Style [TargetType = DataGridColumnGripper]
+    {
+        Template = @DefaultDataGridColumnGripper;
+    }
 }

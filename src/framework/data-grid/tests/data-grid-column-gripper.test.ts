@@ -116,4 +116,12 @@ describe('DataGridColumnGripper', () =>
         assert.equal(c0.Width.Value, 130);
         assert.equal(c1.Width.Value, 110);
     });
+
+    test('gripper measures to a thin fixed width', () =>
+    {
+        const g = new DataGridColumnGripper();
+        g.Measure(new Size(1000, 30));
+        // A thin hit strip, independent of available width.
+        assert.equal(g.DesiredSize.Width, 6);
+    });
 });

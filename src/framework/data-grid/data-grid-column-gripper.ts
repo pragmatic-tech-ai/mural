@@ -4,6 +4,7 @@ import {
     MuralBase,
     Visual,
     Key,
+    Size,
     type KeyEventArgs,
 } from '../../runtime/index.js';
 import { Grid, GridLength } from '../../basic/panels/grid.js';
@@ -29,6 +30,10 @@ import { ColumnResizeMath } from './column-resize-math.js';
 export class DataGridColumnGripper extends Thumb
 {
     private static readonly ResizeCursor = 'ew-resize';
+    // Intrinsic hit-strip width. Thumb measures its own inline border (not the
+    // ControlTemplate), so a Thumb subclass's thickness has to be declared here
+    // in code, not in markup.
+    private static readonly GripWidth = 6;
 
     public static readonly KeyboardIncrementKey = MuralBase.RegisterProperty<number>(
         DataGridColumnGripper, 'KeyboardIncrement', 10, MetaData.None);
@@ -134,6 +139,14 @@ export class DataGridColumnGripper extends Thumb
         });
         left.Width  = pair.lengthA;
         right.Width = pair.lengthB;
+    }
+
+    // A thin vertical hit strip: fixed width, natural height (VerticalAlignment
+    // defaults to Stretch, so it fills the header row).
+    protected override MeasureOverride(availableSize: Size): Size
+    {
+        const base = super.MeasureOverride(availableSize);
+        return new Size(DataGridColumnGripper.GripWidth, base.Height);
     }
 
     private findOwningGrid(): Grid | undefined
