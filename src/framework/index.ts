@@ -393,7 +393,7 @@ export * from './hierarchy/index.js';
 // Tabular selector with resizable columns. Exported here (not just a deep
 // import) so the markup compiler can resolve the control's and columns' DPs
 // when a `.mu` declares `DataGrid [ … ] { Columns { … } }`.
-export { DataGrid, DataGridRow, DataGridCell } from './data-grid/data-grid.js';
+export { DataGrid, DataGridRow, DataGridCell, DataGridColumnHeader } from './data-grid/data-grid.js';
 export {
     DataGridColumn,
     DataGridTextColumn,

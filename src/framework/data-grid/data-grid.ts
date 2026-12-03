@@ -275,8 +275,11 @@ export class DataGrid extends Selector implements IDisposable
         let i = 0;
         for (const column of this._columns)
         {
-            // Same DataGridCell wrapper as data cells so header text gets identical padding.
-            const cell = new DataGridCell();
+            // A DataGridColumnHeader (a DataGridCell subtype) so the header band
+            // shares the cell's padding but carries its own muted default style —
+            // header cells are not inside a DataGridRow, so they don't inherit the
+            // row's text foreground.
+            const cell = new DataGridColumnHeader();
             cell.Content = column.BuildHeaderContent();
             Grid.SetColumn(cell, i);
             grid.AddChild(cell);
@@ -418,5 +421,17 @@ export class DataGridCell extends ContentControl
     {
         super();
         this.applyDefaultStyle();
+    }
+}
+
+// The header-band cell. A DataGridCell so header and data columns share the same
+// horizontal padding and arrange identically, but its own type (and default
+// style) lets a theme mute header text — header cells live outside any
+// DataGridRow, so they don't pick up the row style's text foreground.
+export class DataGridColumnHeader extends DataGridCell
+{
+    static
+    {
+        MuralBase.OverrideMetadata(DataGridColumnHeader, Element.DefaultStyleKeyKey, { default_value: DataGridColumnHeader });
     }
 }

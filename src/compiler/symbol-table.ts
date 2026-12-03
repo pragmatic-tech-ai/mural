@@ -194,6 +194,7 @@ const ENTRIES: ReadonlyArray<readonly [string, string]> = [
     ['DataGrid',                '@pragmatic-tech-ai/mural/framework/data-grid/data-grid.js'],
     ['DataGridRow',             '@pragmatic-tech-ai/mural/framework/data-grid/data-grid.js'],
     ['DataGridCell',            '@pragmatic-tech-ai/mural/framework/data-grid/data-grid.js'],
+    ['DataGridColumnHeader',    '@pragmatic-tech-ai/mural/framework/data-grid/data-grid.js'],
     ['DataGridColumnGripper',   '@pragmatic-tech-ai/mural/framework/data-grid/data-grid-column-gripper.js'],
     ['DataGridTextColumn',      '@pragmatic-tech-ai/mural/framework/data-grid/data-grid-column.js'],
     ['DataGridTemplateColumn',  '@pragmatic-tech-ai/mural/framework/data-grid/data-grid-column.js'],

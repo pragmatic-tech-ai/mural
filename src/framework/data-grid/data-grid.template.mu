@@ -77,6 +77,26 @@ resources DataGrids
         Template = @DefaultDataGridCell;
     }
 
+    // DataGridColumnHeader — the header-band cell. Same chrome/padding as a data
+    // cell (so columns line up), but muted: header cells live outside a
+    // DataGridRow, so they don't inherit the row style's @Fg1 text. The muted
+    // caption foreground + size is set here, cascading to the header TextBlock.
+    Template x:key="DefaultDataGridColumnHeader" [TargetType = DataGridColumnHeader]
+    {
+        Border x:name="PART_CellBorder"
+            [ Fill = #00000000,
+              Padding = (@Space2,@Space1,@Space2,@Space1) ]
+        {
+            ContentPresenter x:name="PART_CellContent" [ HorizontalAlignment = Stretch, VerticalAlignment = Center ]
+        }
+    }
+    Style [TargetType = DataGridColumnHeader]
+    {
+        Template = @DefaultDataGridColumnHeader;
+        TextBlock.Foreground = @Fg2;
+        TextBlock.FontSize = @UiCaptionSize;
+    }
+
     // DataGridColumnGripper — the thin resize handle between header columns.
     // Like Splitter/GridSplitter it extends Thumb, which paints its own inline
     // Border and ignores this near-inert PART. All chrome is code-driven: width

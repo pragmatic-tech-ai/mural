@@ -5,7 +5,7 @@ import {
     DataContextBinding,
 } from '../../runtime/index.js';
 import { GridLength } from '../../basic/panels/grid.js';
-import { TextBlock } from '../../basic/text-block.js';
+import { TextBlock, TextTrimming } from '../../basic/text-block.js';
 import { ContentPresenter } from '../../basic/templates/content-presenter.js';
 import type { DataTemplate } from '../../basic/templates/data-template.js';
 
@@ -117,6 +117,9 @@ export class DataGridTextColumn extends DataGridColumn
         // BindingPath is snapshotted at build time; changing a column's own properties after build is not observed in v1
         // (whole-column add/remove via DataGrid.Columns is reactive).
         const tb = new TextBlock();
+        // Single-line ellipsis so a value wider than its column trims instead of
+        // bleeding into the next column (the cell imposes no clip of its own).
+        tb.TextTrimming = TextTrimming.CharacterEllipsis;
         if (this.BindingPath === DataGridTextColumn.EmptyPath)
         {
             return tb;
