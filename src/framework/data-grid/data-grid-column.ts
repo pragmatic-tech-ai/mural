@@ -18,6 +18,7 @@ export abstract class DataGridColumn extends MuralBase
     private static readonly HeaderName   = 'Header';
     private static readonly WidthName    = 'Width';
     private static readonly MinWidthName = 'MinWidth';
+    private static readonly MaxWidthName = 'MaxWidth';
     private static readonly KeyPrefix    = 'dgcol-';
 
     private static _nextKey: number = 1;
@@ -25,6 +26,7 @@ export abstract class DataGridColumn extends MuralBase
     public static readonly HeaderKey   = MuralBase.RegisterProperty<unknown>(  DataGridColumn, DataGridColumn.HeaderName,   undefined,       MetaData.None);
     public static readonly WidthKey    = MuralBase.RegisterProperty<GridLength>(DataGridColumn, DataGridColumn.WidthName,    GridLength.Star, MetaData.None);
     public static readonly MinWidthKey = MuralBase.RegisterProperty<number>(    DataGridColumn, DataGridColumn.MinWidthName, 0,               MetaData.None);
+    public static readonly MaxWidthKey = MuralBase.RegisterProperty<number>(    DataGridColumn, DataGridColumn.MaxWidthName, Number.POSITIVE_INFINITY, MetaData.None);
 
     private _key: string | undefined;
 
@@ -56,6 +58,16 @@ export abstract class DataGridColumn extends MuralBase
     public set MinWidth(v: number)
     {
         this.set_property_value(DataGridColumn.MinWidthKey, v);
+    }
+
+    public get MaxWidth(): number
+    {
+        return this.get_property_value(DataGridColumn.MaxWidthKey);
+    }
+
+    public set MaxWidth(v: number)
+    {
+        this.set_property_value(DataGridColumn.MaxWidthKey, v);
     }
 
     // Stable, unique identity for this column; assigned lazily on first read.

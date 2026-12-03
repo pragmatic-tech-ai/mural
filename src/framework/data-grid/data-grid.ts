@@ -13,7 +13,9 @@ import { ContentControl } from '../base/content-control.js';
 import { Selector } from '../list/selector.js';
 import { StackPanel } from '../../basic/panels/stack-panel.js';
 import { Grid, ColumnDefinition, GridLength } from '../../basic/panels/grid.js';
+import { HorizontalAlignment } from '../../runtime/index.js';
 import { DataGridColumn } from './data-grid-column.js';
+import { DataGridColumnGripper } from './data-grid-column-gripper.js';
 
 // Tabular, column-driven selector built on ItemsControl. This skeleton renders
 // its default template (scroll viewer, header band, rows presenter); row cells,
@@ -36,6 +38,12 @@ export class DataGrid extends Selector implements IDisposable
     private readonly _instanceId: number;
     private readonly _columns = new ObservableCollection<DataGridColumn>();
     private readonly _headerBand: StackPanel | undefined;
+    // The Grid built into the header band by RebuildHeader; the target of
+    // live width writes (undefined when there are no columns).
+    private _headerGrid: Grid | undefined;
+    // Per-column Width/MinWidth/MaxWidth subscriptions. Rebuilt whenever the
+    // columns change; released on column removal (via rebuild) and in dispose().
+    private readonly _widthSubscriptions: IDisposable[] = [];
     // Columns change subscription; released by dispose(), the control's teardown seam.
     private readonly _columnsSubscription: IDisposable;
     // Item each realized row's content was last built for; guards the
@@ -62,10 +70,78 @@ export class DataGrid extends Selector implements IDisposable
         }
     }
 
-    // Teardown seam: releases the Columns subscription.
+    // Teardown seam: releases the Columns subscription and every per-column
+    // width subscription.
     public dispose(): void
     {
         this._columnsSubscription.dispose();
+        this.ReleaseWidthSubscriptions();
+    }
+
+    private ReleaseWidthSubscriptions(): void
+    {
+        for (const sub of this._widthSubscriptions)
+        {
+            sub.dispose();
+        }
+        this._widthSubscriptions.length = 0;
+    }
+
+    // Subscribe to each column's width-affecting DPs so a later write to a
+    // DataGridColumn.Width / MinWidth / MaxWidth flows into the header and
+    // every row Grid. Rebuilt in lockstep with the header so removed columns
+    // drop their subscriptions.
+    private RebuildWidthSubscriptions(): void
+    {
+        this.ReleaseWidthSubscriptions();
+        for (const column of this._columns)
+        {
+            const apply = (): void => this.ApplyColumnWidth(this._columns.IndexOf(column));
+            this._widthSubscriptions.push(column.PropertyChanged(DataGridColumn.WidthKey).subscribe(apply));
+            this._widthSubscriptions.push(column.PropertyChanged(DataGridColumn.MinWidthKey).subscribe(apply));
+            this._widthSubscriptions.push(column.PropertyChanged(DataGridColumn.MaxWidthKey).subscribe(apply));
+        }
+    }
+
+    // Push a single column's current width bounds into the matching
+    // ColumnDefinition of the header Grid and every realized row Grid, then
+    // invalidate each Grid's measure (a Grid does not observe per-definition
+    // property changes — same poke GridSplitter needs).
+    private ApplyColumnWidth(index: number): void
+    {
+        if (index < 0) return;
+        const column = this._columns.Get(index);
+        if (column === undefined) return;
+        this.ApplyColumnDefinition(this._headerGrid, index, column);
+        for (const row of this.Rows)
+        {
+            const content = row.Content;
+            if (content instanceof Grid)
+            {
+                this.ApplyColumnDefinition(content, index, column);
+            }
+        }
+    }
+
+    private ApplyColumnDefinition(grid: Grid | undefined, index: number, column: DataGridColumn): void
+    {
+        if (grid === undefined) return;
+        const def = grid.ColumnDefinitions.Get(index);
+        if (def === undefined) return;
+        const width = column.Width;
+        if (width.IsAuto)
+        {
+            def.Width           = GridLength.Auto;
+            def.SharedSizeGroup = this.SharedGroupName(column.Key);
+        }
+        else
+        {
+            def.Width           = width;
+            def.SharedSizeGroup = undefined;
+        }
+        def.MinWidth = column.MinWidth;
+        def.MaxWidth = column.MaxWidth;
+        grid.InvalidateMeasure();
     }
 
     // Realized rows in items order; the index space for selection.
@@ -172,6 +248,7 @@ export class DataGrid extends Selector implements IDisposable
                 def.Width = width;
             }
             def.MinWidth = column.MinWidth;
+            def.MaxWidth = column.MaxWidth;
             defs.push(def);
         }
         return defs;
@@ -205,10 +282,27 @@ export class DataGrid extends Selector implements IDisposable
             grid.AddChild(cell);
             i++;
         }
+        // A resize gripper on the right edge of every column but the last:
+        // N columns → N-1 grippers, each resizing the pair (gi, gi+1).
+        const count = this._columns.Count;
+        for (let gi = 0; gi < count - 1; gi++)
+        {
+            const gripper = new DataGridColumnGripper();
+            gripper.HorizontalAlignment = HorizontalAlignment.Right;
+            gripper.Bind(this._columns.Get(gi)!, this._columns.Get(gi + 1)!);
+            Grid.SetColumn(gripper, gi);
+            grid.AddChild(gripper);
+        }
         if (grid.ColumnDefinitions.Count > 0)
         {
             band.AddChild(grid);
+            this._headerGrid = grid;
         }
+        else
+        {
+            this._headerGrid = undefined;
+        }
+        this.RebuildWidthSubscriptions();
     }
 
     private BuildRowContent(item: unknown): Visual
