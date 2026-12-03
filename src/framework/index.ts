@@ -388,3 +388,15 @@ export { DpPropertyBag } from './property-grid/property-bag.js';
 // contracts, the contributor registry + .hierarchyContributors: DSL, command-driven
 // BuildActions, and NodeKey governance.
 export * from './hierarchy/index.js';
+
+// ── DataGrid ─────────────────────────────────────────────────────────
+// Tabular selector with resizable columns. Exported here (not just a deep
+// import) so the markup compiler can resolve the control's and columns' DPs
+// when a `.mu` declares `DataGrid [ … ] { Columns { … } }`.
+export { DataGrid, DataGridRow, DataGridCell } from './data-grid/data-grid.js';
+export {
+    DataGridColumn,
+    DataGridTextColumn,
+    DataGridTemplateColumn,
+} from './data-grid/data-grid-column.js';
+export { DataGridColumnGripper } from './data-grid/data-grid-column-gripper.js';

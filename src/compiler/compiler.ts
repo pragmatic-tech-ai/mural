@@ -3716,6 +3716,20 @@ export class Compiler
                     this.compilePropertyCollectionBlock(parentVar, item.name, item);
                     continue;
                 }
+                // `Columns { DataGridTextColumn[…] / DataGridTemplateColumn[…] }`
+                // under a DataGrid — the column models that drive its header,
+                // rows and resize grippers. The block isn't an element to
+                // instantiate; each inner DataGridColumn is appended to the
+                // DataGrid's `Columns` ObservableCollection via `.Add`, letting
+                // markup-first callers declare columns instead of building them
+                // in a view-model. Scoped to DataGrid by spec; as with
+                // ColumnDefinitions the compiler doesn't enforce the parent type
+                // (a parent without a `Columns.Add` API TypeErrors at runtime).
+                if (item.name === 'Columns')
+                {
+                    this.compilePropertyCollectionBlock(parentVar, item.name, item);
+                    continue;
+                }
                 // InputBindings { KeyBinding[…] / MouseBinding[…] } and
                 // CommandBindings { CommandBinding[…] } — per-instance
                 // gesture / command tables on a Control. Each inner element
