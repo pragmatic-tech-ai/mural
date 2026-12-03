@@ -124,4 +124,16 @@ describe('DataGridColumnGripper', () =>
         // A thin hit strip, independent of available width.
         assert.equal(g.DesiredSize.Width, 6);
     });
+
+    test('gripper tints to the accent token while dragging', () =>
+    {
+        const c0 = column(px(120));
+        const c1 = column(px(120));
+        const { gripper } = build(c0, c1, 120, 120);
+        const restFill = gripper.Border.Fill;
+
+        const im = new InputManager();
+        im.InjectPointerDown(gripper, pointer({ HostX: 120, HostY: 50 }));
+        assert.notEqual(gripper.Border.Fill, restFill, 'drag retints to the accent');
+    });
 });

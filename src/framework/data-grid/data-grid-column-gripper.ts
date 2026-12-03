@@ -1,4 +1,5 @@
 import {
+    DynamicResource,
     Element,
     MetaData,
     MuralBase,
@@ -6,7 +7,9 @@ import {
     Key,
     Size,
     type KeyEventArgs,
+    type PropertyDescriptor,
 } from '../../runtime/index.js';
+import { resolveKey } from '../../runtime/model-internals.js';
 import { Grid, GridLength } from '../../basic/panels/grid.js';
 import {
     Thumb,
@@ -34,9 +37,13 @@ export class DataGridColumnGripper extends Thumb
     // ControlTemplate), so a Thumb subclass's thickness has to be declared here
     // in code, not in markup.
     private static readonly GripWidth = 6;
+    private static readonly KeyboardIncrementName = 'KeyboardIncrement';
+    // Hover/drag accent token. Every scheme aliases @ControlActive; at rest the
+    // strip falls back to the inherited Thumb rest token (@ControlTrack).
+    private static readonly ActiveTokenName = 'ControlActive';
 
     public static readonly KeyboardIncrementKey = MuralBase.RegisterProperty<number>(
-        DataGridColumnGripper, 'KeyboardIncrement', 10, MetaData.None);
+        DataGridColumnGripper, DataGridColumnGripper.KeyboardIncrementName, 10, MetaData.None);
 
     static
     {
@@ -63,6 +70,34 @@ export class DataGridColumnGripper extends Thumb
         this.AddDragStartedListener(args => this.onDragStarted(args));
         this.AddDragDeltaListener(args => this.onDragDelta(args));
         this.AddDragCompletedListener(args => this.onDragCompleted(args));
+        this.refreshChrome();
+    }
+
+    protected override OnPropertyChanged(
+        descriptor: PropertyDescriptor,
+        oldValue:   unknown,
+        newValue:   unknown,
+    ): void
+    {
+        super.OnPropertyChanged(descriptor, oldValue, newValue);
+        // Hover and drag retint the strip to the accent; both are DPs on this
+        // instance, routed through the one hook (same idiom as Splitter —
+        // Thumb paints an inline Border, so a markup trigger would never apply).
+        if (descriptor.Name === 'IsMouseOver' || descriptor.Name === 'IsDragging')
+        {
+            this.refreshChrome();
+        }
+    }
+
+    // Retint the inherited Thumb.Border: @ControlActive on hover/drag, else the
+    // resting @ControlTrack. DynamicResource so a theme switch re-tints live.
+    private refreshChrome(): void
+    {
+        const border = this.Border;
+        const token = (this.IsMouseOver || this.IsDragging)
+            ? DataGridColumnGripper.ActiveTokenName
+            : DataGridColumnGripper.TrackTokenName;
+        border.set_property_value(resolveKey(border, undefined, 'Fill'), DynamicResource(border, token));
     }
 
     public get KeyboardIncrement(): number { return this.get_property_value(DataGridColumnGripper.KeyboardIncrementKey); }
