@@ -7,6 +7,7 @@ import buttonGroupDemo from '../../demos/button-group/button-group.descriptor.mj
 import cardDemo from '../../demos/card/card.descriptor.mjs';
 import carouselDemo from '../../demos/carousel/carousel.descriptor.mjs';
 import contextMenuDemo from '../../demos/context-menu/context-menu.descriptor.mjs';
+import dataGridDemo from '../../demos/data-grid/data-grid.descriptor.mjs';
 import datePickerDemo from '../../demos/date-picker/date-picker.descriptor.mjs';
 import dialogDemo from '../../demos/dialog/dialog.descriptor.mjs';
 import drawerDemo from '../../demos/drawer/drawer.descriptor.mjs';
@@ -45,6 +46,7 @@ export const controlsDescriptors: readonly DemoDescriptor[] = [
     cardDemo,
     carouselDemo,
     contextMenuDemo,
+    dataGridDemo,
     datePickerDemo,
     dialogDemo,
     drawerDemo,

@@ -9,6 +9,7 @@ import ButtonGroupDemo from "../../demos/button-group/button-group.mu.js"
 import CardDemo from "../../demos/card/card.mu.js"
 import CarouselDemo from "../../demos/carousel/carousel.mu.js"
 import ContextMenuDemo from "../../demos/context-menu/context-menu.mu.js"
+import DataGridDemo from "../../demos/data-grid/data-grid.mu.js"
 import DatePickerDemo from "../../demos/date-picker/date-picker.mu.js"
 import DialogDemo from "../../demos/dialog/dialog.mu.js"
 import DrawerDemo from "../../demos/drawer/drawer.mu.js"
@@ -49,6 +50,7 @@ shell module ControlsModule [ Name = "Controls" ] {
         merge CardDemo
         merge CarouselDemo
         merge ContextMenuDemo
+        merge DataGridDemo
         merge DatePickerDemo
         merge DialogDemo
         merge DrawerDemo
