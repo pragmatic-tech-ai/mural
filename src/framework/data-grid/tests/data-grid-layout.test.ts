@@ -6,7 +6,7 @@ import { HeadlessTarget } from '../../../visual-engine/index.js';
 import { StackPanel } from '../../../basic/panels/stack-panel.js';
 import { Grid, GridLength, GridUnitType } from '../../../basic/panels/grid.js';
 import { TextBlock } from '../../../basic/text-block.js';
-import { DataGrid, DataGridRow } from '../data-grid.js';
+import { DataGrid, DataGridRow, DataGridCell } from '../data-grid.js';
 import { DataGridTextColumn } from '../data-grid-column.js';
 
 class Row
@@ -66,11 +66,13 @@ class LayoutHarness
     }
 
     // The header Grid and each row's content Grid, as lists of arranged cell visuals.
+    // The header cells only — the header Grid also carries resize grippers,
+    // which are not cells.
     public static HeaderCells(grid: DataGrid): Visual[]
     {
         const band = grid.visualChildren[0]!.FindName(DataGrid.HeaderBandPartName)!;
         const g = band.visualChildren[0] as Grid;
-        return [...g.visualChildren];
+        return [...g.visualChildren].filter(v => v instanceof DataGridCell);
     }
 
     // Absolute X of the first TextBlock under a cell, summing ArrangedRect.X up to the root.

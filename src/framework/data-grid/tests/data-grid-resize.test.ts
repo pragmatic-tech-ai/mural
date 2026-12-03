@@ -4,9 +4,12 @@ import { initTestApp } from '../../../basic/tests/test-app.js';
 import { Visual } from '../../../runtime/index.js';
 import { HeadlessTarget } from '../../../visual-engine/index.js';
 import { StackPanel } from '../../../basic/panels/stack-panel.js';
+import { NoModifiers, PointerButton, type PointerEventInit } from '../../../runtime/index.js';
+import { InputManager } from '../../index.js';
 import { Grid, GridLength, GridUnitType } from '../../../basic/panels/grid.js';
 import { DataGrid, DataGridRow } from '../data-grid.js';
 import { DataGridTextColumn } from '../data-grid-column.js';
+import { DataGridColumnGripper } from '../data-grid-column-gripper.js';
 
 class Row
 {
@@ -70,6 +73,20 @@ class ResizeHarness
 
 const px = (n: number): GridLength => new GridLength(n, GridUnitType.Pixel);
 
+function pointer(overrides: Partial<PointerEventInit> = {}): PointerEventInit
+{
+    return {
+        HostX: 0, HostY: 0, Button: PointerButton.Primary, Buttons: 1,
+        Modifiers: NoModifiers, PointerId: 0, Pressure: 0, PointerType: 'mouse',
+        ...overrides,
+    };
+}
+
+function grippers(grid: DataGrid): DataGridColumnGripper[]
+{
+    return [...ResizeHarness.HeaderGrid(grid).visualChildren].filter(v => v instanceof DataGridColumnGripper) as DataGridColumnGripper[];
+}
+
 describe('DataGrid column width propagation', () =>
 {
     beforeEach(initTestApp);
@@ -118,5 +135,52 @@ describe('DataGrid column width propagation', () =>
 
         // Subscription gone: the column def still holds the build-time width.
         assert.equal(ResizeHarness.HeaderGrid(grid).GetColumnWidth(0), 100);
+    });
+});
+
+describe('DataGrid header grippers', () =>
+{
+    beforeEach(initTestApp);
+
+    test('N columns yield N-1 grippers in the header', () =>
+    {
+        const grid = ResizeHarness.Build([px(100), px(100)], [new Row('a1', 'b1')]);
+        // extend to a third column
+        grid.Columns.Add(ResizeHarness.Column('C', px(100)));
+        ResizeHarness.Mount(grid);
+        assert.equal(grippers(grid).length, 2);
+    });
+
+    test('no gripper sits after the last column', () =>
+    {
+        const grid = ResizeHarness.Build([px(100), px(100)], [new Row('a1', 'b1')]);
+        grid.Columns.Add(ResizeHarness.Column('C', px(100)));
+        ResizeHarness.Mount(grid);
+        const lastIndex = grid.Columns.Count - 1;
+        for (const g of grippers(grid))
+        {
+            assert.notEqual(Grid.GetColumn(g), lastIndex);
+        }
+    });
+
+    test('header gripper drag resizes columns across all rows', () =>
+    {
+        const grid = ResizeHarness.Build([px(100), px(100)], [new Row('a1', 'b1'), new Row('a2', 'b2')]);
+        const target = ResizeHarness.Mount(grid);
+        const gripper = grippers(grid)[0]!;
+
+        const im = new InputManager();
+        im.InjectPointerDown(gripper, pointer({ HostX: 100, HostY: 10 }));
+        im.InjectPointerMove(gripper, pointer({ HostX: 130, HostY: 10 }));
+        im.InjectPointerUp(gripper,   pointer({ HostX: 130, HostY: 10 }));
+        target.Flush();
+
+        assert.equal(ResizeHarness.HeaderGrid(grid).GetColumnWidth(0), 130);
+        assert.equal(ResizeHarness.HeaderGrid(grid).GetColumnWidth(1), 70);
+        for (const g of ResizeHarness.RowGrids(grid))
+        {
+            assert.equal(g.GetColumnWidth(0), 130);
+            assert.equal(g.GetColumnWidth(1), 70);
+        }
     });
 });

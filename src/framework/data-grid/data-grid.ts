@@ -13,7 +13,9 @@ import { ContentControl } from '../base/content-control.js';
 import { Selector } from '../list/selector.js';
 import { StackPanel } from '../../basic/panels/stack-panel.js';
 import { Grid, ColumnDefinition, GridLength } from '../../basic/panels/grid.js';
+import { HorizontalAlignment } from '../../runtime/index.js';
 import { DataGridColumn } from './data-grid-column.js';
+import { DataGridColumnGripper } from './data-grid-column-gripper.js';
 
 // Tabular, column-driven selector built on ItemsControl. This skeleton renders
 // its default template (scroll viewer, header band, rows presenter); row cells,
@@ -279,6 +281,17 @@ export class DataGrid extends Selector implements IDisposable
             Grid.SetColumn(cell, i);
             grid.AddChild(cell);
             i++;
+        }
+        // A resize gripper on the right edge of every column but the last:
+        // N columns → N-1 grippers, each resizing the pair (gi, gi+1).
+        const count = this._columns.Count;
+        for (let gi = 0; gi < count - 1; gi++)
+        {
+            const gripper = new DataGridColumnGripper();
+            gripper.HorizontalAlignment = HorizontalAlignment.Right;
+            gripper.Bind(this._columns.Get(gi)!, this._columns.Get(gi + 1)!);
+            Grid.SetColumn(gripper, gi);
+            grid.AddChild(gripper);
         }
         if (grid.ColumnDefinitions.Count > 0)
         {
