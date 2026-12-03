@@ -49,6 +49,18 @@ describe('DataGridColumn model', () =>
         assert.equal(new DataGridTextColumn().MinWidth, 0);
     });
 
+    test('column MaxWidth defaults to positive infinity', () =>
+    {
+        assert.equal(new DataGridTextColumn().MaxWidth, Number.POSITIVE_INFINITY);
+    });
+
+    test('column MaxWidth round-trips', () =>
+    {
+        const col = new DataGridTextColumn();
+        col.MaxWidth = 250;
+        assert.equal(col.MaxWidth, 250);
+    });
+
     test('column Key is stable and unique', () =>
     {
         const a = new DataGridTextColumn();

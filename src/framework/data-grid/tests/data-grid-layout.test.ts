@@ -160,4 +160,15 @@ describe('DataGrid layout', () =>
         LayoutHarness.Mount(grid);
         assert.equal(LayoutHarness.HeaderCells(grid).length, 3);
     });
+
+    test('column MaxWidth caps rendered width', () =>
+    {
+        const grid = new DataGrid();
+        const col = LayoutHarness.Column('A', 'A', new GridLength(400, GridUnitType.Pixel));
+        col.MaxWidth = 200;
+        grid.Columns.Add(col);
+        grid.ItemsSource = [new Row('a1', 'b1', 'c1')];
+        LayoutHarness.Mount(grid);
+        assert.equal(LayoutHarness.HeaderCells(grid)[0]!.ArrangedRect.Width, 200);
+    });
 });

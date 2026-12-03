@@ -172,6 +172,7 @@ export class DataGrid extends Selector implements IDisposable
                 def.Width = width;
             }
             def.MinWidth = column.MinWidth;
+            def.MaxWidth = column.MaxWidth;
             defs.push(def);
         }
         return defs;
