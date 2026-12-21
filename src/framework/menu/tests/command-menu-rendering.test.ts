@@ -227,7 +227,7 @@ describe('Menu family renders a CommandViewModel tree via HierarchicalDataTempla
         const root = new Root();
         const builder = new CommandMenuBuilder(new FakeDispatcher(), new FakeProvider(), new CommandContext());
 
-        const aDef = def('a', 'Run Agent / Skill'); aDef.AddChild(def('a.x', 'graphify'));
+        const aDef = def('a', 'Run Agent / Skill'); aDef.AddChild(def('a.x', 'format'));
         const bDef = def('b', 'Build'); bDef.AddChild(def('b.x', 'Debug'));
         const aVm = builder.Build(aDef);
         const bVm = builder.Build(bDef);
